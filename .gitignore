@@ -3,3 +3,20 @@
 !.env.example
 .venv/
 .DS_Store
+
+# Agent scratch & config files
+.scratch/
+CLAUDE.md
+docs/
+
+# Local dataset folders & zips
+split/
+split_full/
+split_full.zip
+ml-models/data/manifests/split_v1.zip
+preprocessed_data/
+fruit/
+leaves/
+__fruit/
+__leaves/
+___All_Errors.txt

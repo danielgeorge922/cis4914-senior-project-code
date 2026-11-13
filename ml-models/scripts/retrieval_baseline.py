@@ -42,18 +42,19 @@ def embed(samples, cache, batch_size=16, transform=None):
     missing = [s for s in samples.sample_id if s not in cached]
     if missing:
         processor = AutoImageProcessor.from_pretrained(MODEL)
-        model = AutoModel.from_pretrained(MODEL).eval()
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model = AutoModel.from_pretrained(MODEL).eval().to(device)
         paths = samples.set_index("sample_id").transformed_path
         for start in range(0, len(missing), batch_size):
             ids = missing[start:start + batch_size]
             with torch.no_grad():
                 if transform:
                     images = [transform(ImageOps.exif_transpose(Image.open(ML_ROOT / paths[i])).convert("RGB")) for i in ids]
-                    cls = model(pixel_values=torch.stack(images)).pooler_output
+                    cls = model(pixel_values=torch.stack(images).to(device)).pooler_output
                 else:
                     images = [Image.open(ML_ROOT / paths[i]).convert("RGB") for i in ids]
-                    cls = model(**processor(images=images, return_tensors="pt")).pooler_output
-            for i, vector in zip(ids, torch.nn.functional.normalize(cls, dim=1).numpy()):
+                    cls = model(**processor(images=images, return_tensors="pt").to(device)).pooler_output
+            for i, vector in zip(ids, torch.nn.functional.normalize(cls, dim=1).cpu().numpy()):
                 cached[i] = vector
             print(f"embedded {min(start + batch_size, len(missing))}/{len(missing)}", flush=True)
             # Save every 100 batches too, so a stopped run resumes instead of starting over.

@@ -33,3 +33,7 @@ __pycache__/
 *.h5
 *.hdf5
 *.safetensors
+
+# Generated from local split folders; rebuild with scripts/build_split_manifest.py.
+/data/manifests/split_v1/*.csv
+!/data/manifests/split_v1/cultivar_aliases.csv
